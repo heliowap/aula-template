@@ -1,0 +1,10 @@
+{
+	email voce@example.com
+}
+aula.example.com {
+	encode gzip
+	header Cache-Control "no-cache"
+	reverse_proxy 127.0.0.1:8787 {
+		flush_interval -1
+	}
+}

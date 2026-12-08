@@ -1,0 +1,58 @@
+[
+ {
+  "id": "p1",
+  "question": "Quando você ouve “neuromodulação” num congresso de acupuntura, pensa em…",
+  "options": [
+   "acupuntura neurofuncional",
+   "qualquer estímulo que modifica a função neural (implante, TMS, TENS, agulha…)",
+   "não sei"
+  ]
+ },
+ {
+  "id": "p2",
+  "question": "Num ensaio com acupuntura para síndrome do túnel do carpo, as medidas do nervo e do cérebro mudaram em relação à simulação. E os sintomas?",
+  "options": [
+   "Melhoraram só no grupo de acupuntura real",
+   "Melhoraram nos três grupos: real local, real distal e simulado",
+   "Não mudaram"
+  ]
+ },
+ {
+  "id": "p3",
+  "question": "Acupuntura vs sem acupuntura: cerca de 0,5 DP. Acupuntura vs simulada: cerca de 0,2 DP. Subtraindo, o “efeito placebo” seria de 0,3 DP?",
+  "options": [
+   "Sim",
+   "Não"
+  ]
+ },
+ {
+  "id": "p4",
+  "question": "A Dona Maria está na sua frente. O que você diz a ela?",
+  "options": [
+   "“Você vai voltar ao mercado sem parar.”",
+   "“Há base para tentar, com meta e reavaliação combinadas.”",
+   "“Não há evidência para isso.”"
+  ]
+ },
+ {
+  "id": "p5",
+  "question": "Num ensaio de lombalgia, qual desfecho pesa mais para decidir?",
+  "options": [
+   "A dor (intensidade)",
+   "A função (o que a pessoa consegue fazer)",
+   "Depende da meta da pessoa"
+  ]
+ },
+ {
+  "id": "feedback",
+  "type": "rating",
+  "question": "Como você avalia esta aula? (1 = pouco útil · 5 = muito útil)",
+  "options": [
+   "1",
+   "2",
+   "3",
+   "4",
+   "5"
+  ]
+ }
+]

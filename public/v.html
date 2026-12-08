@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1C4B39">
+<title>Enquete · Acupuntura e Neuromodulação · CMBA 2026</title>
+<style>
+  :root { --g:#1C4B39; --gd:#13302A; --o:#F2A35B; --r:#914514; --t:#232B27; --s:#E6EBE5; --c:#F8F4EE; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; background: var(--c); color: var(--t); min-height: 100vh; }
+  header { background: var(--g); color: #fff; padding: 14px 18px; border-bottom: 4px solid var(--o); }
+  header small { display:block; opacity:.8; font-size: 12px; letter-spacing:.04em; }
+  header b { font-size: 17px; }
+  main { padding: 16px; max-width: 560px; margin: 0 auto; }
+  .card { background:#fff; border-radius: 18px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,.08); margin-bottom: 16px; }
+  .tag { display:inline-block; font-size:12px; font-weight:bold; letter-spacing:.06em; color: var(--r); text-transform: uppercase; margin-bottom: 6px; }
+  h1 { font-size: 21px; line-height: 1.3; color: var(--g); margin: 0 0 12px; }
+  .opt { display:flex; gap:12px; align-items:center; width:100%; text-align:left; font-size:17px; line-height:1.3; padding:14px; margin:10px 0; border-radius:14px; border:2px solid var(--s); background: var(--c); color: var(--t); cursor:pointer; }
+  .opt .l { flex:0 0 36px; height:36px; border-radius:50%; background: var(--g); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:bold; }
+  .opt.sel { border-color: var(--o); background:#FFF3E6; }
+  .opt.sel .l { background: var(--o); color: var(--gd); }
+  .rating { display:flex; gap:8px; }
+  .rating .opt { flex:1; justify-content:center; font-size:20px; padding:14px 0; margin:6px 0; }
+  .muted { color:#465950; font-size:15px; }
+  .ok { color: var(--g); font-weight:bold; margin-top:8px; min-height: 1.2em; }
+  details summary { cursor:pointer; font-weight:bold; color: var(--g); font-size: 17px; }
+  textarea, input { width:100%; font: inherit; font-size:16px; padding:12px; border-radius:12px; border:2px solid var(--s); margin-top:8px; }
+  button.send { margin-top:10px; width:100%; padding:14px; font-size:17px; font-weight:bold; border:0; border-radius:14px; background: var(--g); color:#fff; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { padding:10px 14px; font-size:15px; border-radius:999px; border:2px solid var(--s); background: var(--c); color: var(--g); font-weight:bold; }
+  .wait { text-align:center; }
+  .wait .tram { font-size: 40px; }
+</style>
+</head>
+<body>
+<header><small>XXX Congresso Internacional de Acupuntura • VIII Congresso de Dor CMBA</small><b>Acupuntura e Neuromodulação</b></header>
+<main>
+  <section class="card" id="poll">
+    <div class="wait" id="wait"><div class="tram" aria-hidden="true">🚋</div><h1>Aguarde a próxima enquete</h1><p class="muted">Quando o palestrante abrir uma votação, ela aparece aqui sozinha.</p></div>
+    <div id="active" hidden>
+      <span class="tag" id="tag">Enquete</span>
+      <h1 id="q"></h1>
+      <div id="opts"></div>
+      <div class="ok" id="ok" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+  <section class="card" id="others" hidden>
+    <span class="tag">Outras enquetes da aula</span>
+    <div id="list" class="chips"></div>
+  </section>
+  <section class="card">
+    <details id="ask">
+      <summary>Enviar pergunta ao palestrante</summary>
+      <textarea id="qt" rows="3" maxlength="500" placeholder="Escreva sua pergunta"></textarea>
+      <input id="qn" maxlength="60" placeholder="Seu nome (opcional)">
+      <button class="send" id="qs">Enviar pergunta</button>
+      <div class="ok" id="qok" role="status" aria-live="polite"></div>
+    </details>
+  </section>
+  <p class="muted" style="text-align:center">Votação anônima. Sem cadastro.</p>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let voter = localStorage.getItem('voter');
+  if (!voter) { voter = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); localStorage.setItem('voter', voter); }
+  const wanted = new URLSearchParams(location.search).get('p');
+  let shown = null;
+  const letters = 'ABCDEFGH';
+
+  function render(poll) {
+    if (!poll || (shown && shown.id === poll.id)) return;
+    shown = poll;
+    $('wait').hidden = true;
+    $('active').hidden = false;
+    $('ok').textContent = '';
+    $('tag').textContent = poll.type === 'rating' ? 'Avalie a aula' : 'Enquete';
+    $('q').textContent = poll.question || 'Vote';
+    $('opts').innerHTML = '';
+    if (poll.id === 'feedback') $('ask').open = true;
+    const chosen = localStorage.getItem('vote:' + poll.id);
+    const wrap = document.createElement('div');
+    if (poll.type === 'rating') wrap.className = 'rating';
+    poll.options.forEach((text, i) => {
+      const b = document.createElement('button');
+      b.className = 'opt' + (String(i) === chosen ? ' sel' : '');
+      if (poll.type === 'rating') b.textContent = text + '★';
+      else { b.innerHTML = '<span class="l">' + letters[i] + '</span><span></span>'; b.lastChild.textContent = text; }
+      b.onclick = () => vote(i, b);
+      wrap.appendChild(b);
+    });
+    $('opts').appendChild(wrap);
+    if (chosen !== null) $('ok').textContent = 'Voto registrado. Você pode mudar se quiser.';
+  }
+
+  async function vote(i, btn) {
+    if (!shown) return;
+    try {
+      const r = await fetch('/api/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ poll: shown.id, option: i, voter }) });
+      if (!r.ok) throw new Error('Não foi possível votar. Tente de novo.');
+      localStorage.setItem('vote:' + shown.id, String(i));
+      document.querySelectorAll('.opt').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      $('ok').textContent = 'Voto registrado. Você pode mudar se quiser.';
+      if (navigator.vibrate) navigator.vibrate(30);
+    } catch (e) { $('ok').textContent = e.message; }
+  }
+
+  $('qs').onclick = async () => {
+    const text = $('qt').value.trim();
+    if (text.length < 3) { $('qok').textContent = 'Escreva a pergunta.'; return; }
+    try {
+      const r = await fetch('/api/question', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, name: $('qn').value }) });
+      if (!r.ok) throw new Error();
+      $('qt').value = '';
+      $('qok').textContent = 'Pergunta enviada. Obrigado!';
+    } catch { $('qok').textContent = 'Não foi possível enviar. Tente de novo.'; }
+  };
+
+  function renderList(polls) {
+    const box = $('list');
+    box.innerHTML = '';
+    polls.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.className = 'chip';
+      b.textContent = p.type === 'rating' ? 'Avaliação' : 'Enquete ' + (i + 1);
+      b.onclick = () => { render(p); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      box.appendChild(b);
+    });
+    $('others').hidden = polls.length < 2;
+  }
+
+  async function start() {
+    try {
+      const r = await fetch('/api/polls');
+      const d = await r.json();
+      const byId = Object.fromEntries(d.polls.map(p => [p.id, p]));
+      renderList(d.polls);
+      render(byId[wanted] || byId[d.current] || byId[d.last] || d.polls[0]);
+    } catch {}
+    connect();
+  }
+  function connect() {
+    const es = new EventSource('/api/stream');
+    es.onmessage = ev => { try { const d = JSON.parse(ev.data); if (d.state) render(d.state); } catch {} };
+    es.onerror = () => { es.close(); setTimeout(connect, 2000); };
+  }
+  start();
+})();
+</script>
+</body>
+</html>
